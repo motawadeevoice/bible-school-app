@@ -82,6 +82,7 @@
 <div id="splash" style="display:none"><img src="icon-512.png" alt=""><b>مدرسة الكتاب المقدس</b><div class="dots"><i></i><i></i><i></i></div></div>
 <div id="off"><span>📡 مفيش إنترنت دلوقتي</span><button class="btn line" style="width:auto;padding:8px 14px;font-size:14px" onclick="location.reload()">جرّب تاني</button></div>
 
+<script src="offline.js"></script>
 <script>
   var SITE = 'https://script.google.com/macros/s/AKfycbyy6U1TLc-a4safuXj5Jfje7wC9imKn-MMyiSInFPNT8BpPbGtVC1woXB_MkZTmU3BQ/exec';
   var standalone = matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || navigator.standalone === true;
@@ -107,8 +108,17 @@
     addEventListener('offline', function () { document.getElementById('off').style.display = 'flex'; });
   }
 
-  if (standalone || q.get('go') === '1' || q.get('source') === 'app') {
-    openApp();
+  function startApp() {
+    var beta = q.get('beta') === '1';
+    try { if (beta) localStorage.setItem('bss-beta', '1'); if (q.get('beta') === '0') localStorage.removeItem('bss-beta'); beta = localStorage.getItem('bss-beta') === '1'; } catch (e) {}
+    if (!beta || !window.bssBoot) { openApp(); return; }
+    document.getElementById('land').style.display = 'none';
+    document.getElementById('splash').style.display = 'flex';
+    window.bssBoot().then(function (ok) { if (!ok) { document.getElementById('splash').style.display = 'none'; openApp(); } });
+  }
+
+  if (standalone || q.get('go') === '1' || q.get('source') === 'app' || q.get('beta')) {
+    startApp();
   } else {
     document.getElementById('land').style.display = 'block';
     var deferred = null, btn = document.getElementById('installBtn'), hint = document.getElementById('hint');
