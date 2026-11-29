@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مدرسة الكتاب المقدس</title>
+<meta name="description" content="تطبيق خدمة مدرسة الكتاب المقدس">
+<meta name="theme-color" content="#13304f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="مدرسة الكتاب">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style>
+  :root{--blue:#13304f;--blue2:#2c63a3;--gold:#e0a92e;--ink:#132033;--muted:#5d6b7e}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--blue);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;color:var(--ink)}
+  #app{position:fixed;inset:0;width:100%;height:100%;height:100dvh;border:0;display:block;background:#fff}
+  #splash{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(circle at 50% 35%,#2c63a3,#13304f 70%);color:#fff;transition:opacity .4s;z-index:5}
+  #splash img{width:112px;height:112px;border-radius:26px;box-shadow:0 12px 40px rgba(0,0,0,.35);animation:pop .6s ease both}
+  #splash b{font-size:22px}
+  .dots{display:flex;gap:7px}.dots i{width:9px;height:9px;border-radius:50%;background:var(--gold);animation:bl 1s infinite ease-in-out}.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+  @keyframes bl{0%,80%,100%{opacity:.25;transform:scale(.8)}40%{opacity:1;transform:scale(1)}}
+  @keyframes pop{from{transform:scale(.7);opacity:0}to{transform:none;opacity:1}}
+  #off{display:none;position:fixed;inset:auto 12px 16px 12px;background:#fff;border-radius:14px;padding:12px 14px;box-shadow:0 8px 30px rgba(0,0,0,.3);z-index:6;font-size:15px;align-items:center;gap:10px}
+  #off button{margin-inline-start:auto}
+  /* صفحة التثبيت */
+  #land{display:none;min-height:100%;padding:28px 18px 40px;background:radial-gradient(circle at 50% 0%,#2c63a3,#13304f 60%);color:#fff}
+  .box{max-width:460px;margin:0 auto;display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center}
+  .box img.logo{width:120px;height:120px;border-radius:28px;box-shadow:0 14px 44px rgba(0,0,0,.4);animation:pop .6s ease both}
+  .box h1{margin:4px 0 0;font-size:26px}
+  .box p{margin:0;color:#d7e3f2;line-height:1.8}
+  .card{background:#fff;color:var(--ink);border-radius:20px;padding:18px;width:100%;box-shadow:0 10px 30px rgba(0,0,0,.25);display:flex;flex-direction:column;gap:12px}
+  .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:14px;padding:15px;font:inherit;font-size:18px;font-weight:800;cursor:pointer;text-decoration:none}
+  .btn.main{background:linear-gradient(135deg,#f0c75e,#e0a92e);color:#13304f;box-shadow:0 6px 18px rgba(224,169,46,.45)}
+  .btn.line{background:#eef3f9;color:#13304f;font-size:16px}
+  .small{font-size:13.5px;color:var(--muted);line-height:1.7}
+  .ok{color:#1d7a46;font-weight:800}
+  ul.feat{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
+  ul.feat li{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);border-radius:12px;padding:10px;font-size:14px}
+</style>
+</head>
+<body>
+<div id="land">
+  <div class="box">
+    <img class="logo" src="icon-512.png" alt="">
+    <h1>مدرسة الكتاب المقدس</h1>
+    <p>نزّل تطبيق الخدمة على موبايلك: أيقونة على الشاشة الرئيسية، ويفتح على طول من غير متصفح.</p>
+    <div class="card" id="card">
+      <button class="btn main" id="installBtn">📲 ثبّت التطبيق</button>
+      <div class="small" id="hint"></div>
+      <a class="btn line" id="openBtn" href="./?go=1">افتح من غير تثبيت</a>
+    </div>
+    <ul class="feat"><li>✅ الحضور</li><li>📝 التقييمات</li><li>🎙️ التسجيلات</li><li>💬 المنتدى</li></ul>
+    <p class="small" style="color:#b9cbe0">نفس الموقع ونفس الحساب ونفس الكود، من غير أي تغيير.</p>
+  </div>
+</div>
+
+<div id="splash" style="display:none"><img src="icon-512.png" alt=""><b>مدرسة الكتاب المقدس</b><div class="dots"><i></i><i></i><i></i></div></div>
+<div id="off"><span>📡 مفيش إنترنت دلوقتي</span><button class="btn line" style="width:auto;padding:8px 14px;font-size:14px" onclick="location.reload()">جرّب تاني</button></div>
+
+<script>
+  var SITE = 'https://script.google.com/macros/s/AKfycbyy6U1TLc-a4safuXj5Jfje7wC9imKn-MMyiSInFPNT8BpPbGtVC1woXB_MkZTmU3BQ/exec';
+  var standalone = matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || navigator.standalone === true;
+  var q = new URLSearchParams(location.search);
+  var ua = navigator.userAgent;
+  var isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
+
+  function openApp() {
+    document.getElementById('land').style.display = 'none';
+    var sp = document.getElementById('splash'); sp.style.display = 'flex';
+    if (!navigator.onLine) document.getElementById('off').style.display = 'flex';
+    var f = document.createElement('iframe');
+    f.id = 'app';
+    f.title = 'مدرسة الكتاب المقدس';
+    f.allow = 'microphone; camera; autoplay; clipboard-read; clipboard-write; fullscreen; geolocation; web-share';
+    f.src = SITE + '?app=1';
+    f.onload = function () { sp.style.opacity = '0'; setTimeout(function () { sp.style.display = 'none'; }, 450); };
+    document.body.appendChild(f);
+    setTimeout(function () { sp.style.opacity = '0'; setTimeout(function () { sp.style.display = 'none'; }, 450); }, 12000);
+    addEventListener('online', function () { document.getElementById('off').style.display = 'none'; });
+    addEventListener('offline', function () { document.getElementById('off').style.display = 'flex'; });
+  }
+
+  if (standalone || q.get('go') === '1' || q.get('source') === 'app') {
+    openApp();
+  } else {
+    document.getElementById('land').style.display = 'block';
+    var deferred = null, btn = document.getElementById('installBtn'), hint = document.getElementById('hint');
+    if (isIOS) {
+      btn.textContent = '📲 إزاي أثبّته على الآيفون؟';
+      hint.innerHTML = 'الآيفون مش بيثبّت بضغطة واحدة. هتعملها مرة واحدة من <b>Safari</b> في ٣ خطوات، والشرح بالصور.';
+      btn.onclick = function () { location.href = 'iphone.html'; };
+    } else {
+      hint.textContent = 'لو الزرار ما اشتغلش: افتح قايمة المتصفح (⋮) واختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».';
+      addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferred = e; hint.textContent = 'دوس على الزرار، وبعدين «تثبيت».'; });
+      btn.onclick = function () {
+        if (deferred) {
+          deferred.prompt();
+          deferred.userChoice.then(function (r) { if (r.outcome === 'accepted') { hint.innerHTML = '<span class="ok">✓ اتثبّت! هتلاقي أيقونة «مدرسة الكتاب» على الشاشة الرئيسية.</span>'; btn.style.display = 'none'; } });
+          deferred = null;
+        } else {
+          hint.innerHTML = 'افتح قايمة المتصفح <b>⋮</b> فوق، واختار <b>«تثبيت التطبيق»</b> أو <b>«إضافة إلى الشاشة الرئيسية»</b>.';
+        }
+      };
+      addEventListener('appinstalled', function () { hint.innerHTML = '<span class="ok">✓ اتثبّت! افتحه من أيقونة «مدرسة الكتاب».</span>'; btn.style.display = 'none'; });
+    }
+  }
+</script>
+</body>
+</html>
