@@ -40,6 +40,13 @@
   .ok{color:#1d7a46;font-weight:800}
   ul.feat{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
   ul.feat li{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);border-radius:12px;padding:10px;font-size:14px}
+  .guide{display:none;position:fixed;inset:0;background:rgba(8,20,36,.72);z-index:20;align-items:flex-start;justify-content:center;padding:18px}
+  .guide .gbox{background:#fff;color:#132033;border-radius:20px;padding:18px;max-width:420px;width:100%;margin-top:40px;text-align:start;box-shadow:0 20px 60px rgba(0,0,0,.4);animation:pop .3s ease both}
+  .guide h3{margin:0 0 10px;font-size:19px}
+  .guide ol{margin:0;padding-inline-start:20px;display:flex;flex-direction:column;gap:10px;line-height:1.7;font-size:15.5px}
+  .guide .arrow{position:fixed;top:6px;right:14px;font-size:38px;animation:bob 1s infinite ease-in-out}
+  .guide .note2{margin-top:12px;font-size:13.5px;color:#5d6b7e;line-height:1.7}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
 </style>
 </head>
 <body>
@@ -55,6 +62,20 @@
     </div>
     <ul class="feat"><li>✅ الحضور</li><li>📝 التقييمات</li><li>🎙️ التسجيلات</li><li>💬 المنتدى</li></ul>
     <p class="small" style="color:#b9cbe0">نفس الموقع ونفس الحساب ونفس الكود، من غير أي تغيير.</p>
+  </div>
+</div>
+
+<div class="guide" id="guide" onclick="if(event.target===this)this.style.display='none'">
+  <span class="arrow">☝️</span>
+  <div class="gbox">
+    <h3>📲 ثبّت التطبيق من قايمة المتصفح</h3>
+    <ol>
+      <li>دوس على <b>⋮</b> (التلت نقط) فوق في ركن الشاشة.</li>
+      <li>اختار <b>«تثبيت التطبيق»</b> أو <b>«إضافة إلى الشاشة الرئيسية»</b> <bdi dir="ltr">(Install app / Add to Home screen)</bdi>.</li>
+      <li>دوس <b>«تثبيت»</b>، وهتلاقي أيقونة <b>«مدرسة الكتاب»</b> على الشاشة.</li>
+    </ol>
+    <div class="note2">لو فاتح من <b>سامسونج</b>: دوس <b>☰</b> تحت ← «إضافة الصفحة إلى» ← «الشاشة الرئيسية».<br>لو فاتح من جوه واتساب أو فيسبوك: افتح الصفحة في <b>Chrome</b> الأول.</div>
+    <button class="btn line" style="margin-top:14px" onclick="document.getElementById('guide').style.display='none'">تمام</button>
   </div>
 </div>
 
@@ -96,7 +117,7 @@
       hint.innerHTML = 'الآيفون مش بيثبّت بضغطة واحدة. هتعملها مرة واحدة من <b>Safari</b> في ٣ خطوات، والشرح بالصور.';
       btn.onclick = function () { location.href = 'iphone.html'; };
     } else {
-      hint.textContent = 'لو الزرار ما اشتغلش: افتح قايمة المتصفح (⋮) واختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».';
+      hint.textContent = 'دوس على الزرار، وهيقولك تعمل إيه.';
       addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferred = e; hint.textContent = 'دوس على الزرار، وبعدين «تثبيت».'; });
       btn.onclick = function () {
         if (deferred) {
@@ -104,7 +125,7 @@
           deferred.userChoice.then(function (r) { if (r.outcome === 'accepted') { hint.innerHTML = '<span class="ok">✓ اتثبّت! هتلاقي أيقونة «مدرسة الكتاب» على الشاشة الرئيسية.</span>'; btn.style.display = 'none'; } });
           deferred = null;
         } else {
-          hint.innerHTML = 'افتح قايمة المتصفح <b>⋮</b> فوق، واختار <b>«تثبيت التطبيق»</b> أو <b>«إضافة إلى الشاشة الرئيسية»</b>.';
+          document.getElementById('guide').style.display = 'flex';
         }
       };
       addEventListener('appinstalled', function () { hint.innerHTML = '<span class="ok">✓ اتثبّت! افتحه من أيقونة «مدرسة الكتاب».</span>'; btn.style.display = 'none'; });
