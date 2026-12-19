@@ -106,10 +106,16 @@
     setTimeout(function () { sp.style.opacity = '0'; setTimeout(function () { sp.style.display = 'none'; }, 450); }, 12000);
     function reloadSite() { sp.style.display = 'flex'; sp.style.opacity = '1'; f.src = SITE + '?app=1&t=' + Date.now(); }
     /* الموقع بيطلب إعادة تحميل لما يلاقي نسخة أحدث على السيرفر */
-    addEventListener('message', function (e) { if (e && e.data && e.data.bss === 'reload' && /googleusercontent\.com$|script\.google\.com$/.test(new URL(e.origin).hostname)) reloadSite(); });
+    /* لو المخدوم بيسجّل أو بيرفع تسجيل، منعملش إعادة تحميل لحد ما يخلّص */
+    var busyUntil = 0, pendingReload = false;
+    addEventListener('message', function (e) {
+      if (!e || !e.data || !/googleusercontent\.com$|script\.google\.com$/.test(new URL(e.origin).hostname)) return;
+      if (e.data.bss === 'busy') { busyUntil = e.data.on ? Date.now() + 60 * 60000 : 0; if (!e.data.on && pendingReload) { pendingReload = false; setTimeout(reloadSite, 1500); } return; }
+      if (e.data.bss === 'reload') { if (Date.now() < busyUntil) pendingReload = true; else reloadSite(); }
+    });
     /* لو التطبيق كان في الخلفية أكتر من ١٥ دقيقة، يحمّل أحدث نسخة لما يرجع */
     var hiddenAt = 0;
-    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') hiddenAt = Date.now(); else if (hiddenAt && Date.now() - hiddenAt > 15 * 60000 && navigator.onLine) reloadSite(); });
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') hiddenAt = Date.now(); else if (hiddenAt && Date.now() - hiddenAt > 15 * 60000 && navigator.onLine && Date.now() >= busyUntil) reloadSite(); });
     addEventListener('online', function () { document.getElementById('off').style.display = 'none'; });
     addEventListener('offline', function () { document.getElementById('off').style.display = 'flex'; });
   }
